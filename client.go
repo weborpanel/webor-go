@@ -6,11 +6,12 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"strings"
 	"time"
 )
 
 // DefaultSocketPath matches the panel site-manage listener.
-const DefaultSocketPath = "/run/webor/site-manage.sock"
+const DefaultSocketPath = "/run/webor/panel/site-manage.sock"
 
 // EnvSocket is the environment variable injected into site units.
 const EnvSocket = "WEBOR_MANAGE_SOCKET"
@@ -119,8 +120,13 @@ func (c *Client) SetEnabled(enabled bool, route string, site ...string) (map[str
 }
 
 // AddSubdomain creates a tenant under the caller's zone root (stamps managed_by).
-func (c *Client) AddSubdomain(name string) (map[string]any, error) {
-	return c.Call("AddSubdomain", map[string]any{"name": name})
+// serve is "static" (default, Caddy files) or "proxy" (whole host → manager API port).
+func (c *Client) AddSubdomain(name string, serve ...string) (map[string]any, error) {
+	args := map[string]any{"name": name}
+	if len(serve) > 0 && strings.TrimSpace(serve[0]) != "" {
+		args["serve"] = strings.TrimSpace(serve[0])
+	}
+	return c.Call("AddSubdomain", args)
 }
 
 // ListSubdomains lists manageable children under the caller's zone root.
