@@ -6,13 +6,12 @@ Go client for the Webor **site-manage** Unix socket. Intended for apps running a
 import webor "github.com/weborpanel/webor-go"
 
 c := webor.DefaultClient()
-st, err := c.Status()
-if err != nil { /* ... */ }
-err = c.SetMaintenance(true, "Upgrading")
+_, _ = c.AddSubdomain("bakingo") // creates bakingo.<zoneRoot>, managed_by=self
+_, _ = c.SetMaintenance(true, "Upgrading", "bakingo.example.com")
 ```
 
 Default socket: `/run/webor/site-manage.sock` (or `WEBOR_MANAGE_SOCKET`).
 
-Auth is `SO_PEERCRED` (no tokens). This module stays separate from `github.com/weborpanel/webor` so site apps do not pull panel internals.
+Auth is `SO_PEERCRED`. You may only mutate **yourself** or tenants stamped `managed_by` you. Zones (`zone: true`) are created in the Webor dashboard, not via this SDK.
 
-See [protocol.json](protocol.json) for the full op list and security boundary.
+See [protocol.json](protocol.json) for the full op list.

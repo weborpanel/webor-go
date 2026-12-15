@@ -77,86 +77,152 @@ func (c *Client) Call(op string, args any) (map[string]any, error) {
 	return resp.Result, nil
 }
 
-// Status returns the caller's site status.
-func (c *Client) Status() (map[string]any, error) {
-	return c.Call("Status", nil)
+func withSite(args map[string]any, site string) map[string]any {
+	if args == nil {
+		args = map[string]any{}
+	}
+	if site != "" {
+		args["site"] = site
+	}
+	return args
 }
 
-// SetMaintenance toggles maintenance mode.
-func (c *Client) SetMaintenance(enabled bool, message string) (map[string]any, error) {
-	return c.Call("SetMaintenance", map[string]any{"enabled": enabled, "message": message})
+// Status returns status for self or a managed tenant (site optional).
+func (c *Client) Status(site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("Status", withSite(nil, s))
 }
 
-// SetEnabled soft-enables/disables the site or one route.
-func (c *Client) SetEnabled(enabled bool, route string) (map[string]any, error) {
+// SetMaintenance toggles maintenance on self or a managed tenant.
+func (c *Client) SetMaintenance(enabled bool, message string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("SetMaintenance", withSite(map[string]any{"enabled": enabled, "message": message}, s))
+}
+
+// SetEnabled soft-enables/disables self, a managed tenant, or one route.
+func (c *Client) SetEnabled(enabled bool, route string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
 	args := map[string]any{"enabled": enabled}
 	if route != "" {
 		args["route"] = route
 	}
-	return c.Call("SetEnabled", args)
+	return c.Call("SetEnabled", withSite(args, s))
 }
 
-// AddSubdomain creates a child under the caller's apex (apex site user only).
+// AddSubdomain creates a tenant under the caller's zone root (stamps managed_by).
 func (c *Client) AddSubdomain(name string) (map[string]any, error) {
 	return c.Call("AddSubdomain", map[string]any{"name": name})
 }
 
-// ListSubdomains lists children of the caller's apex.
+// ListSubdomains lists manageable children under the caller's zone root.
 func (c *Client) ListSubdomains() (map[string]any, error) {
 	return c.Call("ListSubdomains", nil)
 }
 
-// DNSCheck runs the DNS checklist for the caller's hosts.
-func (c *Client) DNSCheck() (map[string]any, error) {
-	return c.Call("DNSCheck", nil)
+// DNSCheck runs the DNS checklist for self or a managed tenant.
+func (c *Client) DNSCheck(site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("DNSCheck", withSite(nil, s))
 }
 
 // SetHTTPS flips https after DNS is green.
-func (c *Client) SetHTTPS(enabled bool) (map[string]any, error) {
-	return c.Call("SetHTTPS", map[string]any{"enabled": enabled})
+func (c *Client) SetHTTPS(enabled bool, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("SetHTTPS", withSite(map[string]any{"enabled": enabled}, s))
 }
 
 // CronEnable enables a cron timer.
-func (c *Client) CronEnable(job string) (map[string]any, error) {
-	return c.Call("CronEnable", map[string]any{"job": job})
+func (c *Client) CronEnable(job string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("CronEnable", withSite(map[string]any{"job": job}, s))
 }
 
 // CronDisable disables a cron timer.
-func (c *Client) CronDisable(job string) (map[string]any, error) {
-	return c.Call("CronDisable", map[string]any{"job": job})
+func (c *Client) CronDisable(job string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("CronDisable", withSite(map[string]any{"job": job}, s))
 }
 
 // CronStatus returns cron timer status.
-func (c *Client) CronStatus(job string) (map[string]any, error) {
-	return c.Call("CronStatus", map[string]any{"job": job})
+func (c *Client) CronStatus(job string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("CronStatus", withSite(map[string]any{"job": job}, s))
 }
 
 // ProcessStart starts a long-running process.
-func (c *Client) ProcessStart(job string) (map[string]any, error) {
-	return c.Call("ProcessStart", map[string]any{"job": job})
+func (c *Client) ProcessStart(job string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("ProcessStart", withSite(map[string]any{"job": job}, s))
 }
 
 // ProcessStop stops a long-running process.
-func (c *Client) ProcessStop(job string) (map[string]any, error) {
-	return c.Call("ProcessStop", map[string]any{"job": job})
+func (c *Client) ProcessStop(job string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("ProcessStop", withSite(map[string]any{"job": job}, s))
 }
 
 // ProcessRestart restarts a long-running process.
-func (c *Client) ProcessRestart(job string) (map[string]any, error) {
-	return c.Call("ProcessRestart", map[string]any{"job": job})
+func (c *Client) ProcessRestart(job string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("ProcessRestart", withSite(map[string]any{"job": job}, s))
 }
 
 // ProcessStatus returns process unit status.
-func (c *Client) ProcessStatus(job string) (map[string]any, error) {
-	return c.Call("ProcessStatus", map[string]any{"job": job})
+func (c *Client) ProcessStatus(job string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("ProcessStatus", withSite(map[string]any{"job": job}, s))
 }
 
 // SetSecret appends a secret key (values are never returned).
-func (c *Client) SetSecret(key, value string) (map[string]any, error) {
-	return c.Call("SetSecret", map[string]any{"key": key, "value": value})
+func (c *Client) SetSecret(key, value string, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("SetSecret", withSite(map[string]any{"key": key, "value": value}, s))
 }
 
 // TailLogs reads up to bytes from the end of a site log file.
-func (c *Client) TailLogs(file string, bytes int) (map[string]any, error) {
-	return c.Call("TailLogs", map[string]any{"file": file, "bytes": bytes})
+func (c *Client) TailLogs(file string, bytes int, site ...string) (map[string]any, error) {
+	s := ""
+	if len(site) > 0 {
+		s = site[0]
+	}
+	return c.Call("TailLogs", withSite(map[string]any{"file": file, "bytes": bytes}, s))
 }
