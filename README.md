@@ -16,3 +16,12 @@ Default socket: `/run/webor/panel/site-manage.sock` (or `WEBOR_MANAGE_SOCKET`).
 Auth is `SO_PEERCRED`. You may only mutate **yourself** or tenants stamped `managed_by` you. Zones (`zone: true`) are created in the Webor dashboard, not via this SDK.
 
 See [protocol.json](protocol.json) for the full op list.
+
+## Release
+
+```bash
+git tag v0.1.1
+git push origin v0.1.1
+```
+
+Consumers install with `go get github.com/weborpanel/webor-go@v0.1.1`. The tag is the module version; `.github/workflows/release.yml` runs tests and opens a GitHub release. No extra registry publish.
