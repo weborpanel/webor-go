@@ -154,12 +154,3 @@ func (c *Client) SetHTTPS(enabled bool, site ...string) (map[string]any, error) 
 	}
 	return c.Call("SetHTTPS", withSite(map[string]any{"enabled": true}, s))
 }
-
-// SetSecret appends a secret key (values are never returned).
-func (c *Client) SetSecret(key, value string, site ...string) (map[string]any, error) {
-	s := ""
-	if len(site) > 0 {
-		s = site[0]
-	}
-	return c.Call("SetSecret", withSite(map[string]any{"key": key, "value": value}, s))
-}
