@@ -13,7 +13,7 @@ _, _ = c.SetMaintenance(true, "Upgrading", "bakingo.example.com")
 
 Default socket: `/run/webor/panel/site-manage.sock` (or `WEBOR_MANAGE_SOCKET`).
 
-Auth is `SO_PEERCRED`. You may only mutate **yourself** or tenants stamped `managed_by` you. Zones (`zone: true`) are created in the Webor dashboard, not via this SDK.
+Auth is `SO_PEERCRED`. You may only mutate **yourself** or tenants stamped `managed_by` you. Zones (`zone: true`) are created in the Webor dashboard, not via this SDK. New subdomains are created with HTTPS on. Turning HTTPS off, changing one route, cron, processes, and reading logs are panel-only.
 
 See [protocol.json](protocol.json) for the full op list.
 

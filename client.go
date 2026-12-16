@@ -106,17 +106,17 @@ func (c *Client) SetMaintenance(enabled bool, message string, site ...string) (m
 	return c.Call("SetMaintenance", withSite(map[string]any{"enabled": enabled, "message": message}, s))
 }
 
-// SetEnabled soft-enables/disables self, a managed tenant, or one route.
+// SetEnabled soft-enables or disables self or a managed tenant.
+// Per-route changes are panel-only.
 func (c *Client) SetEnabled(enabled bool, route string, site ...string) (map[string]any, error) {
+	if strings.TrimSpace(route) != "" {
+		return nil, fmt.Errorf("change a route from the panel")
+	}
 	s := ""
 	if len(site) > 0 {
 		s = site[0]
 	}
-	args := map[string]any{"enabled": enabled}
-	if route != "" {
-		args["route"] = route
-	}
-	return c.Call("SetEnabled", withSite(args, s))
+	return c.Call("SetEnabled", withSite(map[string]any{"enabled": enabled}, s))
 }
 
 // AddSubdomain creates a tenant under the caller's zone root (stamps managed_by).
@@ -143,76 +143,16 @@ func (c *Client) DNSCheck(site ...string) (map[string]any, error) {
 	return c.Call("DNSCheck", withSite(nil, s))
 }
 
-// SetHTTPS flips https after DNS is green.
+// SetHTTPS turns HTTPS on after DNS is green. Turning it off is panel-only.
 func (c *Client) SetHTTPS(enabled bool, site ...string) (map[string]any, error) {
+	if !enabled {
+		return nil, fmt.Errorf("disable HTTPS from the panel")
+	}
 	s := ""
 	if len(site) > 0 {
 		s = site[0]
 	}
-	return c.Call("SetHTTPS", withSite(map[string]any{"enabled": enabled}, s))
-}
-
-// CronEnable enables a cron timer.
-func (c *Client) CronEnable(job string, site ...string) (map[string]any, error) {
-	s := ""
-	if len(site) > 0 {
-		s = site[0]
-	}
-	return c.Call("CronEnable", withSite(map[string]any{"job": job}, s))
-}
-
-// CronDisable disables a cron timer.
-func (c *Client) CronDisable(job string, site ...string) (map[string]any, error) {
-	s := ""
-	if len(site) > 0 {
-		s = site[0]
-	}
-	return c.Call("CronDisable", withSite(map[string]any{"job": job}, s))
-}
-
-// CronStatus returns cron timer status.
-func (c *Client) CronStatus(job string, site ...string) (map[string]any, error) {
-	s := ""
-	if len(site) > 0 {
-		s = site[0]
-	}
-	return c.Call("CronStatus", withSite(map[string]any{"job": job}, s))
-}
-
-// ProcessStart starts a long-running process.
-func (c *Client) ProcessStart(job string, site ...string) (map[string]any, error) {
-	s := ""
-	if len(site) > 0 {
-		s = site[0]
-	}
-	return c.Call("ProcessStart", withSite(map[string]any{"job": job}, s))
-}
-
-// ProcessStop stops a long-running process.
-func (c *Client) ProcessStop(job string, site ...string) (map[string]any, error) {
-	s := ""
-	if len(site) > 0 {
-		s = site[0]
-	}
-	return c.Call("ProcessStop", withSite(map[string]any{"job": job}, s))
-}
-
-// ProcessRestart restarts a long-running process.
-func (c *Client) ProcessRestart(job string, site ...string) (map[string]any, error) {
-	s := ""
-	if len(site) > 0 {
-		s = site[0]
-	}
-	return c.Call("ProcessRestart", withSite(map[string]any{"job": job}, s))
-}
-
-// ProcessStatus returns process unit status.
-func (c *Client) ProcessStatus(job string, site ...string) (map[string]any, error) {
-	s := ""
-	if len(site) > 0 {
-		s = site[0]
-	}
-	return c.Call("ProcessStatus", withSite(map[string]any{"job": job}, s))
+	return c.Call("SetHTTPS", withSite(map[string]any{"enabled": true}, s))
 }
 
 // SetSecret appends a secret key (values are never returned).
@@ -222,13 +162,4 @@ func (c *Client) SetSecret(key, value string, site ...string) (map[string]any, e
 		s = site[0]
 	}
 	return c.Call("SetSecret", withSite(map[string]any{"key": key, "value": value}, s))
-}
-
-// TailLogs reads up to bytes from the end of a site log file.
-func (c *Client) TailLogs(file string, bytes int, site ...string) (map[string]any, error) {
-	s := ""
-	if len(site) > 0 {
-		s = site[0]
-	}
-	return c.Call("TailLogs", withSite(map[string]any{"file": file, "bytes": bytes}, s))
 }
