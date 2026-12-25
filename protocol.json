@@ -22,6 +22,7 @@
           "SetMaintenance",
           "SetEnabled",
           "AddSubdomain",
+          "RemoveSubdomain",
           "ListSubdomains",
           "DNSCheck",
           "SetHTTPS"
@@ -89,7 +90,7 @@
       "args": {
         "name": {
           "type": "string",
-          "description": "single label or label.<zoneRoot>; stamps managed_by=caller, parent=zoneRoot, https=true (unless the panel is in lab mode); never sets zone"
+          "description": "single label or label.<zoneRoot>; stamps managed_by=caller, parent=zoneRoot, https=false; never sets zone"
         },
         "serve": {
           "type": "string",
@@ -97,7 +98,23 @@
             "static",
             "proxy"
           ],
-          "description": "static (default): Caddy file_server on public/. proxy: whole-host reverse_proxy to the manager's app route port (no local unit)"
+          "description": "static (default): Caddy file_server on public/. proxy: whole-host reverse_proxy (no local unit, no Linux user)"
+        },
+        "upstream_site": {
+          "type": "string",
+          "description": "serve=proxy only. Empty proxies to the caller. Otherwise must be the caller or a dashboard-granted proxy_targets hostname in the same zone."
+        }
+      }
+    },
+    "RemoveSubdomain": {
+      "args": {
+        "name": {
+          "type": "string",
+          "description": "label or hostname of a tenant this caller created"
+        },
+        "site": {
+          "type": "string",
+          "description": "alias for name"
         }
       }
     },

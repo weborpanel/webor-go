@@ -119,14 +119,38 @@ func (c *Client) SetEnabled(enabled bool, route string, site ...string) (map[str
 	return c.Call("SetEnabled", withSite(map[string]any{"enabled": enabled}, s))
 }
 
+// AddSubdomainOpts are optional AddSubdomain fields.
+type AddSubdomainOpts struct {
+	Serve        string
+	UpstreamSite string
+}
+
 // AddSubdomain creates a tenant under the caller's zone root (stamps managed_by).
 // serve is "static" (default, Caddy files) or "proxy" (whole host → manager API port).
 func (c *Client) AddSubdomain(name string, serve ...string) (map[string]any, error) {
+	opts := AddSubdomainOpts{}
+	if len(serve) > 0 {
+		opts.Serve = serve[0]
+	}
+	return c.AddSubdomainOpts(name, opts)
+}
+
+// AddSubdomainOpts creates a tenant. Set UpstreamSite with Serve "proxy" to
+// reverse-proxy to another granted site instead of the caller.
+func (c *Client) AddSubdomainOpts(name string, opts AddSubdomainOpts) (map[string]any, error) {
 	args := map[string]any{"name": name}
-	if len(serve) > 0 && strings.TrimSpace(serve[0]) != "" {
-		args["serve"] = strings.TrimSpace(serve[0])
+	if strings.TrimSpace(opts.Serve) != "" {
+		args["serve"] = strings.TrimSpace(opts.Serve)
+	}
+	if strings.TrimSpace(opts.UpstreamSite) != "" {
+		args["upstream_site"] = strings.TrimSpace(opts.UpstreamSite)
 	}
 	return c.Call("AddSubdomain", args)
+}
+
+// RemoveSubdomain drops a tenant this caller created.
+func (c *Client) RemoveSubdomain(name string) (map[string]any, error) {
+	return c.Call("RemoveSubdomain", map[string]any{"name": name})
 }
 
 // ListSubdomains lists manageable children under the caller's zone root.

@@ -8,12 +8,17 @@ import webor "github.com/weborpanel/webor-go"
 c := webor.DefaultClient()
 _, _ = c.AddSubdomain("bakingo")                 // static site (default)
 _, _ = c.AddSubdomain("shop", "proxy")           // whole host → manager API port
+_, _ = c.AddSubdomainOpts("fern-valley", webor.AddSubdomainOpts{
+    Serve:        "proxy",
+    UpstreamSite: "guest.example.com", // requires dashboard proxy_targets grant
+})
+_, _ = c.RemoveSubdomain("fern-valley")
 _, _ = c.SetMaintenance(true, "Upgrading", "bakingo.example.com")
 ```
 
 Default socket: `/run/webor/panel/site-manage.sock` (or `WEBOR_MANAGE_SOCKET`).
 
-Auth is `SO_PEERCRED`. You may only mutate **yourself** or tenants stamped `managed_by` you. Zones (`zone: true`) are created in the Webor dashboard, not via this SDK. New subdomains are created with HTTPS on. Turning HTTPS off, changing one route, cron, processes, secrets, and reading logs are panel-only.
+Auth is `SO_PEERCRED`. You may only mutate **yourself** or tenants stamped `managed_by` you. Zones (`zone: true`) are created in the Webor dashboard, not via this SDK. New subdomains are created with HTTPS off; call `DNSCheck` then `SetHTTPS` after DNS is green. Turning HTTPS off, changing one route, cron, processes, secrets, and reading logs are panel-only.
 
 See [protocol.json](protocol.json) for the full op list.
 
