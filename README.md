@@ -1,5 +1,10 @@
 # webor-go
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/weborpanel/webor-go.svg)](https://pkg.go.dev/github.com/weborpanel/webor-go)
+[![Module](https://img.shields.io/github/v/tag/weborpanel/webor-go?sort=semver&label=module)](https://github.com/weborpanel/webor-go/tags)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-webor.dev-2b3fd6)](https://webor.dev/docs/sdk/go/)
+
 Go client for the Webor **site-manage** Unix socket. Intended for apps running as the per-site Linux user on the VPS.
 
 ```go
